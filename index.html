@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pineapple Growth Analytics - Calculus in Bioscience</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" href="https://fonts.googleapis.com text/css">
+    
+    <style>
+        :root {
+            --bg-space: #0a0f1d;
+            --card-glass: rgba(16, 24, 48, 0.65);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-primary: #38bdf8;
+            --accent-secondary: #34d399;
+            --accent-alert: #fb7185;
+            --math-gold: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-space);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(52, 211, 153, 0.05) 0%, transparent 40%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header Layout */
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .badge {
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-primary);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 0.75rem;
+        }
+
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Dashboard Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (min-width: 992px) {
+            .dashboard-grid {
+                grid-template-columns: 7fr 5fr;
+            }
+        }
+
+        /* Glassmorphism Card Style */
+        .card {
+            background: var(--card-glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #fff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Interactive Controls Layout */
+        .controls-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 1rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .control-label-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .day-display {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Dynamic Metrics Displays */
+        .metrics-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .metric-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .metric-box.highlight {
+            border-color: rgba(52, 211, 153, 0.2);
+            background: linear-gradient(180deg, rgba(255,255,255,0.02) 0%, rgba(52, 211, 153, 0.02) 100%);
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+            letter-spacing: 0.02em;
+        }
+
+        .metric-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .metric-box.highlight .metric-value {
+            color: var(--accent-secondary);
+        }
+
+        /* Math Typography */
+        .math-block {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 0.85rem;
+            border-radius: 8px;
+            border-left: 3px solid var(--math-gold);
+            margin: 0.75rem 0;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            color: var(--math-gold);
+        }
+
+        /* Content Explanations Styles */
+        .explanation-text {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .explanation-text strong {
+            color: var(--text-primary);
+        }
+
+        .interactive-note {
+            font-size: 0.85rem;
+            color: var(--accent-primary);
+            font-style: italic;
+            margin-top: 0.5rem;
+            text-align: center;
+        }
+
+        /* Tabs/Deep Dive Structure */
+        .deep-dive-section {
+            margin-top: 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .deep-dive-section {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .reference-link {
+            color: var(--accent-primary);
+            text-decoration: none;
+            border-bottom: 1px dashed var(--accent-primary);
+            transition: color 0.2s;
+        }
+
+        .reference-link:hover {
+            color: #fff;
+            border-bottom-style: solid;
+        }
+
+        ul.insights-list {
+            list-style-type: none;
+        }
+
+        ul.insights-list li {
+            position: relative;
+            padding-left: 1.25rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        ul.insights-list li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--accent-secondary);
+            font-weight: bold;
+            font-size: 1.2rem;
+            top: -2px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 320px;
+        }
+
+        @media (min-width: 576px) {
+            .chart-container { height: 400px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <header>
+            <span class="badge">SFP: Agro Product Technology Edition</span>
+            <h1>Pineapple Plant Growth Analytics</h1>
+            <p>Evaluating MD2 Cultivar Biomass Accumulation & Absolute Growth Rates via First-Order Calculus Derivatives</p>
+        </header>
+
+        <div class="dashboard-grid">
+            
+            <div class="card">
+                <div class="card-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-primary)"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    Real-Time Growth Curve & Tangent Modeller
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="growthChart"></canvas>
+                </div>
+                <p class="interactive-note">💡 Pro-tip: Move the slider below or click on any chart node to analyze the exact instantaneous growth rate.</p>
+            </div>
+
+            <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-secondary)"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                        Operational Control Dashboard
+                    </div>
+
+                    <div class="controls-panel">
+                        <div class="control-group">
+                            <div class="control-label-row">
+                                <span>Vegetative Timeline Phase Selector</span>
+                                <span class="day-display">Day <span id="dayVal">180</span></span>
+                            </div>
+                            <input type="range" id="daySlider" min="30" max="330" step="15" value="180">
+                        </div>
+                    </div>
+
+                    <div class="metrics-display">
+                        <div class="metric-box">
+                            <div class="metric-label">Calculated Dry Weight f(x)</div>
+                            <div class="metric-value" id="weightVal">410.5 g</div>
+                        </div>
+                        <div class="metric-box highlight">
+                            <div class="metric-label">Instantaneous Rate f'(x)</div>
+                            <div class="metric-value" id="rateVal">3.12 g/day</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem;">
+                    <div class="card-title" style="font-size: 1rem; margin-bottom: 0.5rem; border: none; padding: 0;">
+                        Targeted Biological Diagnosis (Day <span id="laymanDay">180</span>)
+                    </div>
+                    <p class="explanation-text" id="laymanExplanation">
+                        Loading localized agronomic data parameters...
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="deep-dive-section">
+            
+            <div class="card">
+                <div class="card-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--math-gold)"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    Biological Formulation Model
+                </div>
+                <p class="explanation-text">
+                    In tropical agro-industrial systems, the growth curve of the premium <strong>MD2 Pineapple (Ananas comosus)</strong> clone follows a sigmoidal Logistic Growth Model during its critical 12-month vegetative period before flower forcing (induction). 
+                </p>
+                <p class="explanation-text">
+                    The total dry plant mass accumulation is mathematically predicted using the following continuous parameter function:
+                </p>
+                <div class="math-block">
+                    f(x) = L / (1 + e^(-k * (x - x0)))
+                </div>
+                <p class="explanation-text" style="font-size: 0.85rem; margin-bottom: 0.5rem;">
+                    Where calibrated Malaysian environmental variables denote:<br>
+                    • <strong>L (Asymptotic Maximum Capacity)</strong> = 1100 grams dry mass per plant.<br>
+                    • <strong>k (Growth Rate Constant)</strong> = 0.0225 day⁻¹.<br>
+                    • <strong>x₀ (Inflection Midpoint Point)</strong> = Day 195 (Peak vegetative transition phase).
+                </p>
+                <p class="explanation-text">
+                    To compute the exact <strong>Instantaneous Growth Rate (IGR)</strong> without tearing down test samples daily, we compute the first derivative using the calculus chain rule:
+                </p>
+                <div class="math-block">
+                    f'(x) = (L * k * e^(-k * (x - x0))) / (1 + e^(-k * (x - x0)))²
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-secondary)"><path d="M22 11.08V12a1 1 0 0 1-2 0 8 8 0 1 0-5.93 7.72"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    How Calculus Resolves the Agronomic Bottleneck
+                </div>
+                <p class="explanation-text">
+                    Traditional agricultural metrics rely on <strong>Average Growth Rate (AGR)</strong>, derived via simple algebra: $\Delta Y / \Delta X = (f(x_2)-f(x_1))/(x_2-x_1)$. However, AGR flattens critical details, failing to identify the exact day an environmental stress or nutrient deficiency strikes.
+                </p>
+                <p class="explanation-text">
+                    By implementing the calculus limit concept, we decrease the time interval towards zero:
+                </p>
+                <div class="math-block">
+                    f'(x) = lim[Δx→0] (f(x + Δx) - f(x)) / Δx
+                </div>
+                <ul class="insights-list">
+                    <li><strong>Fertilization Precision:</strong> Peak structural derivative outputs ($f''(x) = 0$) flag the exact biological moment maximum nutrient assimilation occurs, guiding precise N-P-K applications.</li>
+                    <li><strong>Yield Projections:</strong> Allows rapid real-time monitoring of crop growth adjustments to prevent stunting caused by erratic Malaysian tropical weather shifts.</li>
+                </ul>
+            </div>
+
+        </div>
+
+        <div class="card" style="margin-top: 1.5rem;">
+            <div class="card-title" style="font-size: 1rem; margin-bottom: 0.75rem;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                Empirical Agro-Industrial Data Citations
+            </div>
+            <p class="explanation-text" style="font-size: 0.85rem; margin-bottom: 0;">
+                Mathematical limits and baseline values configured within this interactive engine correspond with empirical field evaluations compiled for MD2 clones across Peninsula Malaysia. Verified standards are derived from the <strong>Malaysian Agricultural Research and Development Institute (MARDI)</strong> manual portfolio repository on pineapple crop architecture manuals, alongside agronomic cultural practice structures issued by the <strong>Department of Agriculture (DOA) Malaysia</strong> (<a href="http://www.doa.gov.my" target="_blank" class="reference-link">doa.gov.my</a>).
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        // Mathematical Constants derived from MARDI/DOA growth models for MD2 Pineapple
+        const L = 1100;    // Maximum asymptotic dry weight capacity (grams)
+        const k = 0.0225;  // Logistic growth scale factor
+        const x0 = 195;    // Inflection point: maximum growth day acceleration
+
+        // Population Array Generation for Analysis Timeline (Days 30 to 330)
+        const daysData = [];
+        const growthWeightData = [];
+        const derivativeRateData = [];
+
+        for (let day = 30; day <= 330; day += 15) {
+            daysData.push(day);
+            growthWeightData.push(calculateLogistic(day));
+            derivativeRateData.push(calculateDerivative(day));
+        }
+
+        // Standard Analytical Equation Functions
+        function calculateLogistic(x) {
+            return L / (1 + Math.exp(-k * (x - x0)));
+        }
+
+        function calculateDerivative(x) {
+            const expTerm = Math.exp(-k * (x - x0));
+            return (L * k * expTerm) / Math.pow(1 + expTerm, 2);
+        }
+
+        // Localized Interpretation Engine providing context for any step in the timeline
+        function generateLaymanFeedback(day, weight, rate) {
+            let contextText = `At <strong>Day ${day}</strong>, individual plant biomass measures approximately <strong>${weight.toFixed(1)} grams</strong> with a current growth rate of <strong>${rate.toFixed(2)} g/day</strong>. `;
+            
+            if (day < 120) {
+                return contextText + "<strong>Early Vegetative Stage:</strong> Root networks and early crop structures are establishing. Growth rate values are low because cellular differentiation is prioritized over broad physical mass expansion.";
+            } else if (day >= 120 && day <= 240) {
+                return contextText + "<strong>Peak Linear Growth Phase:</strong> The plant enters its most aggressive development window. It leverages solar radiation efficiently, maximizing nutrient uptake. <em>Agro-Tech Recommendation:</em> Optimize N-P-K fertilizer applications immediately to sustain this rapid expansion phase.";
+            } else {
+                return contextText + "<strong>Maturation & Stabilization Phase:</strong> The plant approaches saturation limits ahead of planned hormone flower forcing. Calculated rate changes slow toward zero, meaning the crop has built up the required structural carbohydrates needed to bear quality fruit.";
+            }
+        }
+
+        // Chart.js Configuration Elements
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        
+        // Custom interactive line marker plug-in object
+        const verticalLinePlugin = {
+            id: 'verticalLine',
+            afterDraw: (chart) => {
+                if (chart.tooltip?._active?.length) {
+                    const activePoint = chart.tooltip._active[0];
+                    const ctx = chart.ctx;
+                    const x = activePoint.element.x;
+                    const topY = chart.scales.y.top;
+                    const bottomY = chart.scales.y.bottom;
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.moveTo(x, topY);
+                    ctx.lineTo(x, bottomY);
+                    ctx.lineWidth = 1;
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+        };
+
+        const growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: daysData,
+                datasets: [
+                    {
+                        label: 'Dry Biomass Mass f(x) [g]',
+                        data: growthWeightData,
+                        borderColor: '#38bdf8',
+                        backgroundColor: 'rgba(56, 189, 248, 0.04)',
+                        fill: true,
+                        yAxisID: 'y',
+                        tension: 0.35,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#38bdf8',
+                        pointHoverRadius: 7
+                    },
+                    {
+                        label: "Absolute Growth Rate f'(x) [g/day]",
+                        data: derivativeRateData,
+                        borderColor: '#34d399',
+                        backgroundColor: 'transparent',
+                        fill: false,
+                        yAxisID: 'y1',
+                        tension: 0.35,
+                        borderWidth: 2,
+                        borderDash: [3, 3],
+                        pointBackgroundColor: '#34d399',
+                        pointHoverRadius: 7
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: '#94a3b8',
+                            font: { family: 'Inter', size: 11 }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) label += ': ';
+                                if (context.parsed.y !== null) {
+                                    label += context.parsed.y.toFixed(2);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(255,255,255,0.03)' },
+                        ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono' } },
+                        title: { display: true, text: 'Time Duration Post-Planting (Days)', color: '#94a3b8' }
+                    },
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        grid: { color: 'rgba(255,255,255,0.04)' },
+                        ticks: { color: '#38bdf8', font: { family: 'JetBrains Mono' } },
+                        title: { display: true, text: 'Accumulated Weight (g)', color: '#38bdf8' }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        grid: { drawOnChartArea: false },
+                        ticks: { color: '#34d399', font: { family: 'JetBrains Mono' } },
+                        title: { display: true, text: 'Instantaneous Delta Rate (g/day)', color: '#34d399' }
+                    }
+                },
+                onClick: (e) => {
+                    const points = growthChart.getElementsAtEventForMode(e, 'index', { intersect: false }, true);
+                    if (points.length) {
+                        const targetIdx = points[0].index;
+                        const targetDay = daysData[targetIdx];
+                        document.getElementById('daySlider').value = targetDay;
+                        syncInterfaceUpdate(targetDay);
+                    }
+                }
+            },
+            plugins: [verticalLinePlugin]
+        });
+
+        // DOM Element Synchronization Handler
+        const slider = document.getElementById('daySlider');
+        const dayVal = document.getElementById('dayVal');
+        const weightVal = document.getElementById('weightVal');
+        const rateVal = document.getElementById('rateVal');
+        const laymanDay = document.getElementById('laymanDay');
+        const laymanExplanation = document.getElementById('laymanExplanation');
+
+        function syncInterfaceUpdate(selectedDay) {
+            const currentWeight = calculateLogistic(selectedDay);
+            const currentRate = calculateDerivative(selectedDay);
+
+            // Update interactive HTML fields
+            dayVal.innerText = selectedDay;
+            laymanDay.innerText = selectedDay;
+            weightVal.innerText = `${currentWeight.toFixed(1)} g`;
+            rateVal.innerText = `${currentRate.toFixed(2)} g/day`;
+            laymanExplanation.innerHTML = generateLaymanFeedback(parseInt(selectedDay), currentWeight, currentRate);
+
+            // Move visual indicators on chart mapping
+            const chartIdx = daysData.indexOf(parseInt(selectedDay));
+            if (chartIdx !== -1) {
+                growthChart.setActiveElements([{ datasetIndex: 0, index: chartIdx }]);
+                growthChart.tooltip.setActiveElements([{ datasetIndex: 0, index: chartIdx }], { x: 0, y: 0 });
+                growthChart.update();
+            }
+        }
+
+        // Operational Event Binding
+        slider.addEventListener('input', (e) => syncInterfaceUpdate(e.target.value));
+        
+        // Initial Startup Refresh
+        syncInterfaceUpdate(180);
+    </script>
+</body>
+</html>
